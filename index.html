@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#183438">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>伊春一中 · 秋日漫游</title>
+<meta property="og:title" content="伊春一中 · 秋日漫游">
+<meta property="og:image" content="https://songemeng.github.io/yichun-yizhong-v7/chunhua-court.jpg">
+<meta name="description" content="在五花山下的伊春一中新区自由飞行，走进春华楼和秋实楼，试弹大厅里的白色钢琴。">
+<link rel="icon" type="image/svg+xml" href="autumn.svg">
+<link rel="stylesheet" href="style.css?v=3.1">
+<link rel="preload" href="autumn.webp?v=3.1" as="image" media="(orientation: landscape)">
+<link rel="preload" href="portrait.webp?v=3.1" as="image" media="(orientation: portrait)">
+<script src="ground.js?v=3.3" defer></script><script src="paths.js?v=3.5" defer></script><script src="world.js?v=3.5" defer></script><script src="gpu.js?v=3.5" defer></script><script src="controls.js?v=3.1" defer></script><script src="piano.js?v=3.1" defer></script><script src="walk.js?v=3.5" defer></script>
+</head>
+<body>
+<main id="game" aria-label="伊春一中三维校园">
+ <div id="scene"><canvas id="view" aria-label="校园漫游，轻点地面行走，拖动转向"></canvas></div>
+ <div class="vignette"></div>
+ <button id="atlas" title="校园地图" aria-label="校园地图"><div id="dart"><div id="mapImg"></div><div id="mapArrow"></div><b>N</b></div></button>
+ <button id="menu" aria-label="漫游菜单" title="漫游菜单" data-i="menu"></button>
+ <button id="doorway" hidden aria-label="返回室外" title="返回室外" data-i="door"></button>
+ <div id="joy" aria-label="移动摇杆"><i></i><b></b></div>
+ <div id="aim" aria-label="转向摇杆"><i data-i="view"></i><b></b></div>
+ <div id="lift" hidden><button id="higher" title="上升" data-i="up"></button><button id="lower" title="下降" data-i="down"></button></div>
+ <div id="walkmark" hidden></div>
+ <div id="notices" role="status"></div>
+ <div id="route" hidden>
+  <button id="prev" title="上一站" data-i="prev"></button><button id="pause" title="暂停导览" data-i="pause"></button><button id="next" title="下一站" data-i="next"></button>
+  <div><b id="stage"></b><div class="track"><div id="routeProgress"></div></div></div>
+  <button id="cut" title="结束导览" data-i="close"></button>
+ </div>
+ <div id="context"></div>
+ <div id="dim"></div>
+ <div id="ivory" hidden>
+  <div class="scoreBar"><button id="stand" data-i="close" title="离开钢琴"></button><div><h2>春华楼的白钢琴</h2><small id="pitch">A0 – C8 · 88 键</small></div><button class="action" id="demo"><i data-i="play"></i><span>示范演奏</span></button></div>
+  <div id="keyboardWrap"><div class="octaves"><button id="bass" title="低一个八度">−</button><span id="scale">中央 C</span><button title="高一个八度" id="treble">+</button></div><div id="keys"></div></div>
+ </div>
+ <div id="loading"><div><i data-i="leaf"></i><span id="loadText">伊春一中</span></div><span class="loadline"><b></b></span></div>
+ <div id="pop" hidden>
+  <section class="panel small" id="menuPanel" hidden aria-label="漫游菜单">
+   <div class="headline"><div><img id="logo" src="wordmark.svg" alt="伊春一中"><span id="location">双塔楼</span></div><button class="back" title="关闭菜单" data-i="close"></button></div>
+   <div class="modes">
+    <button id="air"><i data-i="drone"></i>自由飞行</button>
+    <button id="foot"><i data-i="walk"></i>步行探索</button>
+    <button id="tour"><i data-i="tour"></i>自动导览</button>
+   </div>
+   <div id="destHere"></div>
+   <div id="tools">
+    <button id="openmap"><i data-i="map"></i>校园地图</button>
+    <button id="home"><i data-i="school"></i>校园全景</button>
+    <button id="snap"><i data-i="camera"></i>拍照</button>
+    <button id="sound"><i data-i="mute"></i>环境声</button>
+    <button id="full"><i data-i="expand"></i>全屏</button>
+    <button id="guide"><i data-i="help"></i>操作说明</button>
+   </div>
+   <div id="tune"><label>转向灵敏度<input type="range" id="sense" min="40" max="185" step="5" value="100"></label>
+   <label class="inline">画质<select id="quality"><option value="auto">自动</option><option value="quality">精细</option><option value="speed">流畅</option></select></label></div>
+   <button id="resume" class="action">继续漫游</button>
+  </section>
+  <section class="panel" id="mapPanel" hidden>
+   <div class="headline"><div><h2>校园地图</h2><span id="progress"></span></div><button class="back" title="关闭地图" data-i="close"></button></div>
+   <div class="mapBody"><div id="bigmap"><img alt="校园俯视地图" src="plan.webp?v=3.1"><div id="mapPoints"></div><i id="here"></i></div>
+   <div id="destinations"></div></div>
+   <p class="note">选地点直接到达，点地图空白处切到航拍。</p>
+  </section>
+  <section class="panel small" id="helpPanel" hidden>
+   <div class="headline"><div><h2>漫游指南</h2></div><button class="back" title="关闭指南" data-i="close"></button></div>
+   <div class="copy">
+    <div class="tip"><i data-i="walk"></i><div><b>步行</b><p class="touch">点地面走过去，或左手推摇杆，推到底跑步。右手滑动看四周，按住右摇杆可持续转向。</p><p class="computer">点地面走过去，或按 WASD 移动，按 Shift 跑步。按住鼠标拖动转向，方向键也能看四周。</p></div></div>
+    <div class="tip"><i data-i="door"></i><div><b>进楼</b><p>推摇杆穿过玻璃门，或直接点门。春华楼可从钢琴大厅走到后院。楼梯左边上，右边下，转弯后继续走。</p></div></div>
+    <div class="tip"><i data-i="drone"></i><div><b>飞行</b><p class="touch">在菜单里选自由飞行。用升降键或双指缩放调高度，选步行探索就能落地。</p><p class="computer">按 V 切换飞行与步行。滚轮或 Q / E 调高度。M 打开地图，Esc 打开菜单，F 互动，P 拍照。</p></div></div>
+    <div class="tip"><i data-i="map"></i><div><b>换地点</b><p>点左上角小地图，直接去想看的地方。</p></div></div>
+    <details><summary>关于这座校园与影像资料</summary>
+    <p>伊春一中新区的个人三维复原。春华楼大厅参考校友实拍。两翼开窗、楼梯和走廊的衔接依据影像推算，楼内开放部分空间。</p>
+    <a href="chunhua-court.jpg" target="_blank" rel="noopener"><img src="chunhua-court.jpg" loading="lazy" width="1600" height="1200" alt="春华楼后院的游戏画面，点击查看大图" style="width:100%;height:auto;border-radius:10px"></a>
+    <p>上图是游戏画面。可对照<a href="https://www.sohu.com/a/226442246_349350" target="_blank" rel="noopener noreferrer">校园旧照中的后院</a>，看中间门厅和两翼的进深。</p>
+    <p><a href="https://www.thepaper.cn/newsDetail_forward_15330888" target="_blank" rel="noopener noreferrer">校园清雪视频</a>的第 32–36 秒能看到楼梯窗、侧门与雨篷。镜头里没有楼牌，楼栋归属依据旧照推断。</p>
+    <p>校舍影像　<a href="https://www.sohu.com/a/822510047_121106822" target="_blank" rel="noopener noreferrer">2024</a>　<a href="https://www.sohu.com/a/943846178_121106822" target="_blank" rel="noopener noreferrer">2025</a>　<a href="https://www.sohu.com/a/1049275489_121106842" target="_blank" rel="noopener noreferrer">2026</a>　<a href="https://sciv.net/index.php?a=index&amp;aid=611&amp;c=View&amp;m=home" target="_blank" rel="noopener noreferrer">教室回访</a></p></details>
+   </div>
+  </section>
+  <section id="photo" class="panel small" hidden><div class="headline"><div><h2 id="photoTitle">校园留影</h2><span>长按照片或点击下方保存</span></div><button class="back" title="关闭照片" data-i="close"></button></div>
+   <img id="shot" alt="校园留影"><a id="download" class="action" download="伊春一中.jpg"><i data-i="save"></i>保存照片</a>
+  </section>
+ </div>
+</main>
+<audio id="wind" src="breeze.mp3" loop preload="none"></audio>
+<noscript>请启用 JavaScript 后进入三维校园。</noscript>
+</body></html>
